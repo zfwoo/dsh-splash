@@ -373,6 +373,43 @@ try {
   const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   assert.ok(manifest.name.length > 0, 'the manifest declares a name')
 
+  // --- compatibility is declared, not implied ------------------------------
+  // DSH STORE refuses a candidate that does not declare its DSH range. The
+  // range lives in two places that must agree: `engines.dsh` is the installer's
+  // gate and `dsh.compatibility.dsh` is the marketplace's record, and the store
+  // rejects a pair that disagrees.
+  assert.equal(typeof manifest.engines?.dsh, 'string', 'engines.dsh declares the DSH range')
+  assert.ok(manifest.engines.dsh.trim().length > 0, 'and it is not empty')
+  assert.equal(manifest.dsh?.compatibility?.dsh, manifest.engines.dsh, 'dsh.compatibility.dsh mirrors engines.dsh')
+  const releases = manifest.dsh.compatibility.dshReleases ?? {}
+  assert.ok(Object.keys(releases).length > 0, 'at least one DSH release is declared')
+  for (const [version, status] of Object.entries(releases)) {
+    assert.ok(['compatible', 'incompatible', 'unknown'].includes(status), `dshReleases.${version} is a known status`)
+  }
+  // A version claimed compatible must actually be the one the range names: the
+  // store turns a range hit into "compatible" only when the release is declared.
+  for (const version of Object.keys(releases)) {
+    assert.ok(manifest.engines.dsh.includes(version), `dshReleases includes ${version} the range names`)
+  }
+  const operations = manifest.dsh.compatibility.dshOperations ?? {}
+  for (const [version, record] of Object.entries(operations)) {
+    assert.ok(version in releases, `dshOperations.${version} has a matching release entry`)
+    for (const [op, status] of Object.entries(record)) {
+      assert.ok(['install', 'start', 'uninstall', 'rollback'].includes(op), `dshOperations.${version}.${op} is a known operation`)
+      assert.ok(['passed', 'failed', 'unknown'].includes(status), `dshOperations.${version}.${op} is a known status`)
+    }
+  }
+
+  // --- the packaged surface is runtime only --------------------------------
+  // `files` is what DSH STORE scans as the package. 开发用 tools/ 跑在本机 checkout 上
+  // （会读 DSH_CHECKOUT），不属于运行时代码；把它们留在清单里会让扫描器看到
+  // 一个本不存在的凭据信号，也会让 npm 包多出用户用不到的文件。
+  assert.ok(Array.isArray(manifest.files) && manifest.files.length > 0, 'the manifest lists explicit files')
+  assert.ok(!manifest.files.includes('tools'), 'tools/ is not part of the packaged runtime surface')
+  for (const entry of manifest.files) {
+    assert.ok(existsSync(new URL(`../${entry}`, import.meta.url)), `files entry exists: ${entry}`)
+  }
+
   // --- the shipped patch must survive a stranger's machine -----------------
   // Three things have bitten here: a mirror of the package name going stale, a
   // palette id that does not exist, and a watch root pointing at the machine it

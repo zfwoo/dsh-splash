@@ -400,20 +400,43 @@ npm run preview           # 重新生成 preview.html（6 格实时画廊）
 
 ## 兼容性
 
+**声明在 manifest 里，不是口头承诺。** `engines.dsh`（安装器门槛）与 `dsh.compatibility.dsh`（商城记录）两处一致：
+
 | 项 | 值 |
 |---|---|
-| 开发/验证时的 DSH | `0.1.6-alpha.2` |
-| Node | ≥ 20 |
-| 环境 | Electron 桌面应用、`dsh web` 都验过 |
+| DSH | `0.1.6-alpha.2 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4`（`engines.dsh` 与 `dsh.compatibility.dsh` 同值） |
+| `dshReleases` | 上述四个版本全部 `compatible`（覆盖 npm 当前最新三个未弃用版本 rc.2 / rc.3 / rc.4） |
+| Node | `>=20` |
 | 依赖 | 无 |
 
-DSH 还是 alpha，插件 API 会变。**它依仗的三个契约**（都在本文「硬约束」一节里解释了），任何一条变了这个插件就会坏，而且通常是**静默坏**：
+### 一次性 Profile 验收（2026-12-19）
+
+在临时 `DSH_HOME` 里走完安装 → 启动 → 卸载。`dsh.compatibility.dshOperations` 记录的就是这两轮：
+
+| DSH | 安装 | 启动 | 卸载 |
+|---|---|---|---|
+| 0.1.6-alpha.2 | `dsh plugin --profile web add link:<dir>` → `--dump-config` 出现 `- id: dsh-splash` | `dsh web --port 3199` → 首页含 `__DSH_SPLASH_PRELUDE__` / `dsh-splash-state` / 控制器 / 浮层 | `dsh plugin remove` → dump-config 不再出现 |
+| 0.3.0-rc.2 | 同上，**无豁免**直接通过 | 同上（prelude / state attr / controller / overlay 均存在；客户端模块在 `__DSH_BOOT__` 的 95 条里） | 同上 |
+| 0.3.0-rc.3 | 同上，**无豁免**直接通过 | 同上（98 条） | 同上 |
+| 0.3.0-rc.4 | 同上，**无豁免**直接通过 | 同上（98 条） | 同上 |
+
+`rollback` 未测，记录为 `unknown`。
+
+### 0.3 的破坏性变更（已适配）
+
+DSH 0.3 把路由准入从 Connection 移到 WebServer：`Connection.requestRejection` 被移除，注册时用 `auth: 'anonymous' | 'required' | 'deny'`（默认 `required`）。本插件原先直接调 `requestRejection`，在 0.3 下每条配置请求都会变成空 400。现在：**旧 API 在才调，不在就交给 WebServer 默认的 `required` 准入**——两条线都验过（0.1.6-alpha.2 走旧围栏，0.3.0-rc.2/rc.3/rc.4 走新准入；无 cookie 均被 401 拒绝）。
+
+#### 没验证过的版本
+
+0.2.x 没测过，也没有声明兼容。0.3.0-rc.2 / rc.3 / rc.4 均用桌面端自带的 Node 24.22.3 运行时验证（0.3.x 要求 `^24.22.3 || >=26.13.1`；本仓库单测仍在 Node 22 下跑）。
+
+它依仗的三个契约（本文「硬约束」一节解释了）：
 
 1. 注入行的种类、顺序与 `global` 行的 `name`/`value` 语义
 2. `[data-dsh-boot]` 这个内核卡片锚点（CSS 靠它隐藏、控制器靠它判断「还在卡住」）
 3. `settings.section` 的 owner props 与 `label` 是函数
 
-升级 DSH 后先跑 `npm test`（不需要 DSH）再跑 `npm run test:profile`（需要 checkout）。
+升级 DSH 后先跑 `npm test`（不需要 DSH）再跑 `npm run test:profile`（需要 checkout），然后在一次性 `DSH_HOME` 里重跑上面的三步，再改 `engines.dsh` / `dshReleases`。
 
 ## 权限与风险
 
@@ -427,7 +450,23 @@ DSH 还是 alpha，插件 API 会变。**它依仗的三个契约**（都在本�
 | 页面注入 | 官方 `webserver/index-inject` 插 6 行（2 × `global`、`script(head)`、`style`、`html(body)`、`script(body)`） |
 | 界面占用 | 开启时用 `display:none!important` 隐藏内核加载卡片；关闭、跳过或启动失败都立即让位 |
 | 依赖 | 无。不装任何 npm 包，不跑 install 脚本 |
+| 凭据 | **不读、不写、不存任何凭据**（唯一的环境变量是 `DSH_HOME`） |
 | 品牌素材 | 鲸鱼 path 来自 DSH 官方 UI 资产，权利归 DeepSeek，**不在 MIT 覆盖内**。见 [NOTICE.md](NOTICE.md) |
+
+**DSH STORE 的静态扫描分类**：`files`（`index.js` 的 `node:fs` + `$DSH_HOME`）与 `network`（`client.js` 对本地路由的 `fetch`），`commands` / `credentials` 无。这两项是插件功能本身（持久化设置、设置页读写），所以它不会被自动 `source-verified`，需要人工复核（`user-reviewed` 一档）。
+
+发布面（`package.json` 的 `files`）**只含运行时代码**；`tools/` 是开发脚本，不随包分发——它们读 `DSH_CHECKOUT` 这类本机变量，留在清单里既不该被扫描器当成运行时能力，用户也用不到。
+
+### 失败边界
+
+| 状况 | 行为 |
+|---|---|
+| 配置文档缺失 / 损坏 / 字段非法 | 静默回落默认（`enabled: true` / `cyber` / `10s` / `30s`）；动画照常工作，不抛错 |
+| 数值越界 | 读时夹取到合法范围；写接口返回 400 并给出范围 |
+| 应用就绪晚于兜底超时 | 不淡出、不假装成功：切 `stuck` 态显示「继续」按钮，露出底下的真实画面 |
+| 启动失败（`Failed to load plugins`） | 立即让位并解除内核卡片隐藏 |
+| 配置路由写失败（磁盘/权限） | 设置页显示「保存失败: …」并重读状态，不静默吞掉 |
+| DSH 版本不在 `engines.dsh` 内 | 安装器直接拒绝（需 `allow-version --accept-risk` 显式豁免） |
 
 ## 许可
 

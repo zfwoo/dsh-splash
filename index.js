@@ -553,8 +553,15 @@ function prelude() {
  * @param rowConfig - Row config from the bundle patch.
  */
 function registerRoutes(ctx, path, rowConfig) {
-  /** Apply the connection's trust fence so the routes answer this browser. */
+  // DSH 0.3 moved route admission into WebServer (`auth: 'anonymous' |
+  // 'required' | 'deny'`, default `required`) and removed
+  // `Connection.requestRejection`. When the old fence is gone the routes rely on
+  // that default admission instead — they pass no `auth` override, so they
+  // require an authenticated browser, which is exactly the audience the settings
+  // page has. Calling the removed function throws inside the handler, which is
+  // what surfaced as a bare 400 from every config request on 0.3.
   const rejected = (req, res) => {
+    if (typeof ctx.connection?.requestRejection !== 'function') return false
     const rejection = ctx.connection.requestRejection(req)
     if (rejection === undefined) return false
     res.statusCode = rejection
