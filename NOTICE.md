@@ -7,8 +7,9 @@ Harness's own UI assets by `tools/extract-fish-path.mjs`. It is included so the
 splash screen can show the product's own mark while booting it — the plugin is a
 skin for that product, and a different logo would make it a different thing.
 
-The path is **not** covered by this project's MIT license; it remains DeepSeek's
-asset. It is used here nominatively, to identify the application being skinned.
+The path is **not** covered by this project's license ([MITNC-1.1](LICENSE)); it
+remains DeepSeek's asset. It is used here nominatively, to identify the
+application being skinned.
 If you fork this plugin for another product, replace that file — the extractor
 takes the source path as an argument, and `splashMarkup()` reads the viewBox and
 path from it and nothing else.

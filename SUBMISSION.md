@@ -14,7 +14,7 @@
 | README 含安装命令 `dsh plugin --profile web add <包名>` | ✅ `github:zfwoo/dsh-splash` |
 | 导出 `apply(ctx)` | ✅ `index.js` 与 `client.js` 各一处 |
 | 仓库根有 `package.json`（包名 + 版本） | ✅ `@local/dsh-splash` 1.0.0 |
-| 开源许可证 | ✅ MIT |
+| 开源许可证 | ✅ MITNC-1.1（source-available） |
 | 截图 / 演示 | ✅ `docs/screenshot.png` |
 | 能力分类 | 界面与体验 |
 | npm 包（**只**决定是否进 DSH 内「插件中心」） | ❌ 未发布；`@local/*` 这个 scope 在 npm 上发不出去 |
@@ -70,7 +70,7 @@ dsh plugin --profile web add github:zfwoo/dsh-splash
 - 桌面端 profile 由 Electron 独占，需要直接编辑 profile 的 dependencies 与 dsh.profile.bundles（README 有步骤）
 
 ### 许可证
-MIT
+MIT + No Capture License (MITNC-1.1)，source-available（非 OSI 开源）；见 LICENSE。
 
 ### 截图 / 演示
 仓库图标见 icon.svg。运行 `npm run preview` 会在本地生成 6 格实时预览画廊（全部配色预设，跑的是真实注入表与真实控制器）。
@@ -78,7 +78,7 @@ MIT
 ### 补充说明
 权限与外部服务：零外部网络请求，无遥测、无 CDN；只读写 $DSH_HOME/dsh-splash.json 一个小 JSON；自注册两条本机 exact 路由（GET dsh-splash.config / POST dsh-splash.set），走 DSH 的 connection 围栏（无 cookie 401、跨站拒绝）；用官方 webserver/index-inject 注入 6 行，未修改任何 DSH 源码。
 
-已知限制：开启时以 CSS 隐藏内核加载卡片，关闭/跳过/启动失败都会立即让位；鲸鱼标志来自 DSH 官方 UI 资产，权利归 DeepSeek、不在 MIT 覆盖内（见 NOTICE.md），非官方项目、与 DeepSeek 无隶属关系。
+已知限制：开启时以 CSS 隐藏内核加载卡片，关闭/跳过/启动失败都会立即让位；鲸鱼标志来自 DSH 官方 UI 资产，权利归 DeepSeek、不在本许可证覆盖内（见 NOTICE.md），非官方项目、与 DeepSeek 无隶属关系。
 
 ### 提交前自查
 - [x] 仓库已公开

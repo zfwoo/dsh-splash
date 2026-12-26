@@ -3,14 +3,14 @@
 **DeepSeek Harness 的赛博朋克启动画面。** 透视网格、CRT 扫描线、霓虹鲸鱼、逐行滚动的启动日志、与日志共用一条时间轴的进度计，最后以 CRT 塌缩收场。在 React 挂载**之前**就铺满屏幕，默认 10 秒，**按任意键或点击任意处跳过**。
 
 [![ci](https://github.com/zfwoo/dsh-splash/actions/workflows/ci.yml/badge.svg)](https://github.com/zfwoo/dsh-splash/actions/workflows/ci.yml)
-[![license](https://img.shields.io/badge/license-MIT-2f81f7.svg)](LICENSE)
+[![license](https://img.shields.io/badge/license-MITNC--1.1-red.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-3fb950.svg)](package.json)
 [![dependencies](https://img.shields.io/badge/dependencies-0-3fb950.svg)](package.json)
 [![build](https://img.shields.io/badge/build-none-8b949e.svg)](package.json)
 
 ![dsh-splash](./docs/screenshot.png)
 
-> 非官方第三方插件，与 DeepSeek 无隶属关系；鲸鱼标志的权利归其所有者。见 [NOTICE.md](NOTICE.md)。
+> 非官方第三方插件，与 DeepSeek 无隶属关系；鲸鱼标志的权利归其所有者。代码以源码可用的 [MITNC-1.1](LICENSE) 许可发布。见 [NOTICE.md](NOTICE.md)。
 
 ## 特性
 
@@ -25,13 +25,13 @@
 
 需要 DSH（`dsh` 命令行或桌面应用），Node ≥ 20。
 
-### web
+### Web 端
 
 ```bash
 dsh plugin --profile web add github:zfwoo/dsh-splash
 ```
 
-`dsh plugin` 转发给 pnpm，所以 GitHub、npm 包名、本地路径都能装。安装后若 `dsh` 报 `cannot resolve profile bundle`，执行 `node tools/link-profile.mjs web` 补链接。
+`dsh plugin` 转发给 pnpm，GitHub、npm 包名、本地路径都能装。安装后若 `dsh` 报 `cannot resolve profile bundle`，执行 `node tools/link-profile.mjs web` 补链接。
 
 ### 桌面端
 
@@ -53,7 +53,7 @@ dsh plugin --profile web add github:zfwoo/dsh-splash
 node tools/link-profile.mjs desktop
 ```
 
-改完**重启 DSH 桌面应用**；web 端刷新页面即可。
+改完**重启 DSH 桌面应用**；Web 端刷新页面即可。
 
 ### 本地开发
 
@@ -121,11 +121,11 @@ node tools/link-profile.mjs web
 
 | 项 | 值 |
 |---|---|
-| DSH | `0.1.6-alpha.2` \|\| `0.3.0-rc.2` \|\| `0.3.0-rc.3` \|\| `0.3.0-rc.4`（`engines.dsh` 与 `dsh.compatibility.dsh` 同值） |
+| DSH | `0.1.6-alpha.2` \|\| `0.3.0-rc.2` \|\| `0.3.0-rc.3` \|\| `0.3.0-rc.4` \|\| `0.3.0-rc.5`（`engines.dsh` 与 `dsh.compatibility.dsh` 同值） |
 | Node | `>=20` |
 | 依赖 | 无 |
 
-- 以上四个版本都在一次性 `DSH_HOME` 里走完了安装 → 启动 → 卸载，结果记在 `package.json` 的 `dsh.compatibility.dshOperations`；覆盖 npm 当前最新三个未弃用版本 rc.2 / rc.3 / rc.4。
+- 以上五个版本都在一次性 `DSH_HOME` 里走完了安装 → 启动 → 卸载，结果记在 `package.json` 的 `dsh.compatibility.dshOperations`；覆盖 npm 当前 `latest`（`0.3.0-rc.5`）及其前三个 rc。
 - `0.2.x` 未验证，也未声明兼容。
 - 安装器按 `engines.dsh` 校验 DSH 版本，不在范围内会直接拒绝安装（可用 `dsh plugin allow-version <包> --dsh-version <版本> --accept-risk` 显式豁免）。
 - DSH 0.3 起路由认证改由 WebServer 负责（`auth`，默认 `required`，`Connection.requestRejection` 已移除）。本插件两种方式都支持：旧版走 connection 围栏，0.3 走 WebServer 准入；无 cookie 均为 401。
@@ -143,7 +143,7 @@ node tools/link-profile.mjs web
 | 界面占用 | 开启时用 `display:none!important` 隐藏内核加载卡片；关闭、跳过或启动失败立即让位 |
 | 凭据 | 不读、不写、不存任何凭据（唯一读取的环境变量是 `DSH_HOME`） |
 | 依赖 | 无，不装 npm 包，不跑 install 脚本 |
-| 品牌素材 | 鲸鱼 path 来自 DSH 官方 UI 资产，权利归 DeepSeek，不在 MIT 覆盖内。见 [NOTICE.md](NOTICE.md) |
+| 品牌素材 | 鲸鱼 path 来自 DSH 官方 UI 资产，权利归 DeepSeek，不在本许可证覆盖内。见 [NOTICE.md](NOTICE.md) |
 
 ### 失败边界
 
@@ -186,7 +186,7 @@ node tools/link-profile.mjs web
 | `cordis.patch.yml` | 插入本插件行（`hmr` 段默认注释） |
 | `fish-path.js` | 生成物：鲸鱼 path（见 [NOTICE.md](NOTICE.md)） |
 | `icon.svg` | 插件图标 |
-| `NOTICE.md` / `LICENSE` | 商标与素材来源声明 / MIT |
+| `NOTICE.md` / `LICENSE` | 商标与素材来源声明 / MITNC-1.1 |
 | `tools/` | 零依赖的开发脚本与自测 |
 
 ## 开发
@@ -199,7 +199,7 @@ node tools/link-profile.mjs web        # 补齐 pnpm 没建的链接
 ```
 
 - CI：Ubuntu + Windows × Node 20/22 跑 `npm test`，另单跑 `node --check`（`index.js` / `controller.js` / `client.js`）。
-- 热更新：`client.js` 经 hmr 轮询约 500ms 生效；`controller.js`、`index.js`、`cordis.patch.yml` 的改动需重启宿主（桌面端重启应用，web 端重启 `dsh web` 并刷新）。`cordis.patch.yml` 的 `hmr` 段默认注释，开发时可在自己的 profile 里加 `hmr.root`。
+- 热更新：`client.js` 经 hmr 轮询约 500ms 生效；`controller.js`、`index.js`、`cordis.patch.yml` 的改动需重启宿主（桌面端重启应用，Web 端重启 `dsh web` 并刷新）。`cordis.patch.yml` 的 `hmr` 段默认注释，开发时可在自己的 profile 里加 `hmr.root`。
 - `tools/` 是开发脚本，不随包分发（`package.json` 的 `files` 只含运行时代码）。
 - 兼容性声明改动后：`engines.dsh`、`dsh.compatibility.dsh`、`dshReleases`、`dshOperations` 四处保持一致（`npm test` 会校验）。
 
@@ -212,6 +212,12 @@ node tools/link-profile.mjs web        # 补齐 pnpm 没建的链接
 
 ## 许可
 
-代码 MIT，见 [LICENSE](LICENSE)。
+代码采用 [MIT + No Capture License (MITNC-1.1)](LICENSE)（`SPDX-License-Identifier: LicenseRef-MITNC-1.1`），许可证原文照录自上游 [the-shop/mitnc](https://github.com/the-shop/mitnc)，仅替换版权行。
 
-鲸鱼标志是 DeepSeek 的资产，**不在 MIT 覆盖范围内**，这里只作指明所装饰产品的名义使用；本插件与 DeepSeek 无隶属关系。细节与替换方法见 [NOTICE.md](NOTICE.md)。
+- **对非排除方照常免费**：可使用、复制、修改、合并、发布、分发、再许可与销售；`NC` 指 **No Capture**，不是 NonCommercial，商业使用与转售同样允许。
+- **被排除方不获授权**：公开训练通用基础模型、却对公众限制或削弱合法科研（含预训练、架构、分词器、优化器、规模扩展）而内部模型不受此限，或把前沿模型 / 能力档位仅提供给邀请制、审批制、政府指定或独家伙伴、公众拿不到同等公开条件的实体，其关联方、代理及为其运行的爬虫 / 模型 / 服务均被排除。
+- **保留全部文本与数据挖掘权利**（含欧盟 2019/790 第 4(3) 条）；再分发与衍生作品须保留完整条款，给被排除方的授权自动失效。
+- **安全港与退出机制**：公开解除限制的权重、法律强制、窄范围非法内容防护、不超过 90 天的非商业预发布 / 红队窗口等不触发排除；被排除方停止触发行为并连续 30 天公开可验证后，后续权利自动恢复。完整规则以 [LICENSE](LICENSE) 为准。
+- 属于 **source-available** 许可，不是 OSI 开源许可，GitHub 会显示为 `Other`；与 GPL / AGPL 等强著佐权许可不兼容。
+
+鲸鱼标志是 DeepSeek 的资产，**不在许可覆盖范围内**，这里只作指明所装饰产品的名义使用；本插件与 DeepSeek 无隶属关系。细节与替换方法见 [NOTICE.md](NOTICE.md)。
